@@ -81,10 +81,10 @@ theorem disproof : ¬ conjecture43 := by
   omega
 
 /-- A positive-step progression with all its terms in the given finite set. -/
-private def HasAP (k : ℕ) (S : Finset ℕ) : Prop :=
+def HasAP (k : ℕ) (S : Finset ℕ) : Prop :=
   ∃ a d : ℕ, 0 < d ∧ ∀ i < k, a + i*d ∈ S
 
-private theorem free_iff {k : ℕ} (hk : 1 < k) (S : Finset ℕ) :
+theorem free_iff {k : ℕ} (hk : 1 < k) (S : Finset ℕ) :
     (S : Set ℕ).IsAPOfLengthFree k ↔ ¬ HasAP k S := by
   classical
   constructor
@@ -127,7 +127,7 @@ private theorem free_iff {k : ℕ} (hk : 1 < k) (S : Finset ℕ) :
       simpa [ht] using hcard.symm.le
     · exact (no ⟨a, d, Nat.pos_of_ne_zero hd, terms⟩).elim
 
-private theorem bounds {k N : ℕ} (hk : 1 < k) :
+theorem bounds {k N : ℕ} (hk : 1 < k) :
     let sizes := {s : ℕ | ∃ S : Finset ℕ, ∃ (_ : S ⊆ Finset.Icc 1 N)
       (_ : (S : Set ℕ).IsAPOfLengthFree k), S.card = s}
     sizes.Nonempty ∧ BddAbove sizes := by
@@ -192,5 +192,129 @@ theorem w2_eq_first {k : ℕ} (hk : 1 < k) (c : ℕ) :
   congr 1
   ext N
   exact forces_iff hk
+
+/-- Leaving one hole after an interval and appending the following two integers
+turns every k-free set into a (k+1)-free set two elements larger. -/
+theorem extend_three {k : ℕ} (hk : 1 < k) (N : ℕ) :
+    _root_.Erdos142.r k N + 2 ≤ _root_.Erdos142.r (k+1) (N+3) := by
+  classical
+  obtain ⟨hne, hb⟩ := bounds (N := N) hk
+  obtain ⟨S, sub, free, hcard⟩ := Nat.sSup_mem hne hb
+  change S.card = _root_.Erdos142.r k N at hcard
+  let T := insert (N+3) (insert (N+2) S)
+  have boundS {x : ℕ} (hx : x ∈ S) : x ≤ N := (Finset.mem_Icc.mp (sub hx)).2
+  have subT : T ⊆ Finset.Icc 1 (N+3) := by
+    intro x hx
+    simp only [T, Finset.mem_insert] at hx
+    rcases hx with rfl | rfl | old
+    · simp
+    · simp
+    · exact Finset.Icc_subset_Icc_right (by omega) (sub old)
+  have old {x : ℕ} (hx : x ∈ T) (h : x ≤ N+1) : x ∈ S := by
+    simp only [T, Finset.mem_insert] at hx
+    rcases hx with eq | eq | hS <;> first | exact hS | omega
+  have freeT : (T : Set ℕ).IsAPOfLengthFree (k+1 : ℕ) := by
+    apply (free_iff (by omega : 1 < k+1) T).mpr
+    rintro ⟨a, d, hd, terms⟩
+    by_cases short : a+(k-1)*d ≤ N+1
+    · apply (free_iff hk S).mp free
+      refine ⟨a, d, hd, fun i hi => old (terms i (by omega)) ?_⟩
+      exact (Nat.add_le_add_left (Nat.mul_le_mul_right d (show i ≤ k-1 by omega)) a).trans short
+    · have upper := (Finset.mem_Icc.mp (subT (terms k (by omega)))).2
+      have step₁ : (k-1)*d+d = k*d := by
+        rw [← Nat.succ_mul, show (k-1).succ = k by omega]
+      have step₂ : (k-2)*d+d = (k-1)*d := by
+        rw [← Nat.succ_mul, show (k-2).succ = k-1 by omega]
+      have inGap : a+(k-2)*d = N+1 := by omega
+      have bad := boundS (old (terms (k-2) (by omega)) inGap.le)
+      omega
+  have h₁ : N+2 ∉ S := fun h => by have := boundS h; omega
+  have h₂ : N+3 ∉ insert (N+2) S := by
+    intro h
+    rcases Finset.mem_insert.mp h with he | hS
+    · omega
+    · have := boundS hS
+      omega
+  have cardT : T.card = S.card+2 := by simp [T, h₁, h₂]
+  rw [← hcard, ← cardT]
+  exact le_csSup (bounds (N := N+3) (by omega : 1 < k+1)).2 ⟨T, subT, freeT, rfl⟩
+
+private theorem forcing_exists {k : ℕ} (hk : 1 < k) (c : ℕ) : Forces k c (k*c) := by
+  classical
+  induction c with
+  | zero => intro H _ h; omega
+  | succ c ih =>
+    intro H hH hcard
+    have inc : Finset.Icc 1 (k*c) ⊆ Finset.Icc 1 (k*(c+1)) :=
+      Finset.Icc_subset_Icc_right (by rw [Nat.mul_succ]; omega)
+    by_cases cut : ∃ x ∈ H, k*c < x
+    · obtain ⟨x, hx, hxlarge⟩ := cut
+      let T := H.filter (fun y => y ≤ k*c)
+      have sub : T ⊆ Finset.Icc 1 (k*c) := by
+        intro y hy
+        obtain ⟨old, lo⟩ := Finset.mem_filter.mp hy
+        exact Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp ((Finset.mem_powerset.mp hH) old)).1, lo⟩
+      have fewer : T ⊆ H.erase x := by
+        intro y hy
+        obtain ⟨old, small⟩ := Finset.mem_filter.mp hy
+        exact Finset.mem_erase.mpr ⟨by omega, old⟩
+      have hc := Finset.card_le_card fewer
+      rw [Finset.card_erase_of_mem hx] at hc
+      have hpos := Finset.card_pos.mpr ⟨x, hx⟩
+      obtain ⟨a, ha, d, hd, terms⟩ := ih T (Finset.mem_powerset.mpr sub) (by omega)
+      refine ⟨a, inc ha, d, inc hd, ?_⟩
+      intro i hi
+      obtain ⟨le, out⟩ := terms i hi
+      exact ⟨by rw [Nat.mul_succ]; omega, fun h => out (Finset.mem_filter.mpr ⟨h,le⟩)⟩
+    · refine ⟨k*c+1, Finset.mem_Icc.mpr ⟨by omega, by rw [Nat.mul_succ]; omega⟩,
+        1, Finset.mem_Icc.mpr ⟨by omega, by rw [Nat.mul_succ]; omega⟩, ?_⟩
+      intro i hi
+      have hi' := Finset.mem_range.mp hi
+      simp only [Nat.mul_one]
+      exact ⟨by rw [Nat.mul_succ]; omega, fun h => cut ⟨_, h, by omega⟩⟩
+
+private theorem first_forces {k : ℕ} (hk : 1 < k) (c : ℕ) : Forces k c (w2 k c) :=
+  Nat.sInf_mem (s := {N : ℕ | Forces k c N}) ⟨k*c, forcing_exists hk c⟩
+
+/-- An extension that adds e positions and at least e-1 members gives a
+diagonal mixed-number difference of at least e. -/
+theorem diagonal_gap_of_extension {k c e : ℕ} (hk : 1 < k) (hc : 0 < c) (he : 0 < e)
+    (extend : ∀ N : ℕ, _root_.Erdos142.r k N + (e-1) ≤ _root_.Erdos142.r (k+1) (N+e)) :
+    w2 k c + e ≤ w2 (k+1) (c+1) := by
+  have yes := first_forces hk c
+  have pos : 0 < w2 k c := by
+    by_contra! h
+    have hz : w2 k c = 0 := by omega
+    rw [hz, forces_iff hk] at yes
+    omega
+  let N := w2 k c - 1
+  have before : ¬ Forces k c N := by
+    intro h
+    have le : w2 k c ≤ N := Nat.sInf_le (s := {n : ℕ | Forces k c n}) h
+    dsimp [N] at le
+    omega
+  have notyet : ¬ Forces (k+1) (c+1) (N+e) := by
+    rw [forces_iff hk] at before
+    rw [forces_iff (by omega : 1 < k+1)]
+    have h := extend N
+    omega
+  have final := first_forces (by omega : 1 < k+1) (c+1)
+  by_contra! h
+  exact notyet (forces_mono (by dsimp [N]; omega) final)
+
+/-- The diagonal difference is at least three for all lengths and positive
+colour counts. This proves the remaining lower inequality of Conjecture 4.3
+for k=3 and k=4, for every allowed number of colours. -/
+theorem diagonal_gap_three {k c : ℕ} (hk : 1 < k) (hc : 0 < c) :
+    w2 k c + 3 ≤ w2 (k+1) (c+1) :=
+  diagonal_gap_of_extension hk hc (by decide) (extend_three hk)
+
+theorem conjecture43_diagonal_three_four {k c : ℕ} (hk : k = 3 ∨ k = 4) (hc : k ≤ c) :
+    (Nat.findGreatest Nat.Prime k : ℤ) ≤ (w2 (k+1) (c+1) : ℤ) - w2 k c := by
+  have hp : Nat.findGreatest Nat.Prime k = 3 := by
+    rcases hk with rfl | rfl <;> decide
+  have hk' : 1 < k := by omega
+  have h := diagonal_gap_three hk' (show 0 < c by omega)
+  omega
 
 end KoaOkano.MixedVanDerWaerden
