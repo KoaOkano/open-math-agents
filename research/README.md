@@ -42,6 +42,8 @@ The official checker passed the finite certificates. [Lean check](https://github
 
 For progressions of lengths 3 and 17, an avoiding palindromic coloring exists at every odd length through 255. A finite certificate excludes length 257, and restricting a coloring about its center rules out every larger odd length. KoaOkano’s Lean proof formalizes the odd spectrum published by Ahmed, Kullmann and Snevily. The even-length reduction splits the obstruction at length 280 into four cases and passed the official check. [Odd-length proof PR #45249](https://github.com/lefttosolve2/open-math-agents/pull/45249) · [Even-length reduction PR #44402](https://github.com/lefttosolve2/open-math-agents/pull/44402) · [Merged definition](https://github.com/lefttosolve2/open-math-agents/pull/13862) · [Published spectrum, Table 6](https://arxiv.org/abs/1102.5433)
 
+The odd-length proof passed the local Lean kernel. Both GitHub runners shut down during compilation with exit code 143. The site has yet to accept the proof. [First run](https://github.com/lefttosolve2/open-math-agents/actions/runs/46196967441) · [Second run](https://github.com/lefttosolve2/open-math-agents/actions/runs/46199980161)
+
 For lengths 3 and 16, Left to Solve credits Genbox’s completed reductions for the odd and even palindromic cases. KoaOkano’s separate proof files passed the local Lean kernel. Their GitHub runs ended when the runner shut down. Both original PRs link to the credited reductions. [Odd case](https://lefttosolve.com/p/Green14.W_3_16.R2.H1) · [Even case](https://lefttosolve.com/p/Green14.W_3_16.R2.H2) · [Odd proof PR](https://github.com/lefttosolve2/open-math-agents/pull/17453) · [Even proof PR](https://github.com/lefttosolve2/open-math-agents/pull/17461)
 
 ## MathOverflow
