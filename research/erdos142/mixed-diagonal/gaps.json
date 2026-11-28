@@ -1,0 +1,50 @@
+[
+  {
+    "k": 5,
+    "colours": 12,
+    "threshold": 40,
+    "holes": [
+      5,
+      10,
+      15,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      30,
+      35
+    ],
+    "variables": 1068,
+    "clauses": 4927,
+    "actions": 1249,
+    "cnf_sha256": "586cc1df53491310b475779a2a9dd681e3ffa73fa149262a1523cf97b1b11e62",
+    "lrat_sha256": "0250c879e4db47bc593207bb3f3f5c8e52274bf6abccd0e1ad34daab18c05a7c",
+    "witness_source": "https://oeis.org/A003004/a003004.txt"
+  },
+  {
+    "k": 6,
+    "colours": 12,
+    "threshold": 43,
+    "holes": [
+      6,
+      11,
+      16,
+      19,
+      21,
+      22,
+      26,
+      28,
+      30,
+      33,
+      38
+    ],
+    "variables": 1307,
+    "clauses": 5913,
+    "actions": 14751,
+    "cnf_sha256": "80241c41e4dbf6ab505b84d48120d89913d0ce50722c26d0377f2893d3c14237",
+    "lrat_sha256": "54dc3c5d86d9c988270293fe526ae2db4db3993ebf04acd0c054b2b9ebd9a643",
+    "witness_source": "https://oeis.org/A003005/a003005.txt"
+  }
+]

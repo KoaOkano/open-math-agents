@@ -28,3 +28,16 @@ python verify.py
 ```
 
 The script checks the lower construction, verifies two explicit positive controls against every CNF clause, regenerates the upper-bound CNF and checks the SHA-256 hashes. It then replays the archived proof with the Lean standard library's LRAT checker. The verifier can run directly from the archived certificates. CaDiCaL 2.1.2 generated the original proofs with `cadical -q --lrat input.cnf proof.lrat`. [Case hashes](cases.json) · [Lean replay](ReplayLRAT.lean)
+
+## A lower inequality in Conjecture 4.3
+
+Keeping the number of colours fixed at 12 gives the following exact thresholds. The lower witnesses come from Fausto Cariboni's lists. The upper certificates use the elementary disjoint-block argument above with a budget of eleven holes. [Five-term witnesses](https://oeis.org/A003004/a003004.txt) · [Six-term witnesses](https://oeis.org/A003005/a003005.txt)
+
+| Progression length | Mixed number | Extremal size at the threshold | Checked LRAT actions |
+| ---: | ---: | ---: | ---: |
+| 5 | 40 | 28 | 1,249 |
+| 6 | 43 | 31 | 14,751 |
+
+The fixed-colour difference is `43 − 40 = 3`. The first lower inequality in Conjecture 4.3 requires at least `5 − 1 = 4`. This counterexample is independent of the two upper inequalities contradicted by `k = 3, r = 4`. The Lean theorem `forces_iff` identifies the forcing condition for every progression length `k ≥ 2` with `rₖ(N) + c ≤ N` in the official Erdős 142 library. [Lean source](../MixedGapCounterexample.lean) · [Case hashes and exact holes](gaps.json)
+
+Run `python verify.py --gaps` to check both thresholds, or append `5` or `6` to select one.

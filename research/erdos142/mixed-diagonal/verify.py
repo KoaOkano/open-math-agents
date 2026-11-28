@@ -112,47 +112,56 @@ def sha256(path):
 
 
 def verify(case, work, lean):
-    p, k, n = case["p"], case["k"], case["threshold"]
-    if k != p + 2 or n != p*(p+1) + 3:
-        raise ValueError("case parameters disagree")
-    holes = {1} | {i*p+2 for i in range(1, k-1)}
-    if len(holes) != k-1 or not holes <= set(range(1, n)):
+    k, n = case["k"], case["threshold"]
+    if "p" in case:
+        p = case["p"]
+        if k != p + 2 or n != p*(p+1) + 3:
+            raise ValueError("case parameters disagree")
+        colours, name = k, f"p{p}"
+        holes = {1} | {i*p+2 for i in range(1, k-1)}
+    else:
+        colours, name = case["colours"], f"g{k}"
+        holes = set(case["holes"])
+    if len(holes) != colours-1 or not holes <= set(range(1, n)):
         raise ValueError("invalid lower construction")
     for progression in progressions(k, n-1):
         if holes.isdisjoint(progression):
             raise ValueError(f"lower construction misses {list(progression)}")
     # At the lower endpoint this assignment must satisfy every generated clause,
     # including all auxiliary variables. The same test at n allows one more hole.
-    generate(k, n-1, k-1, holes)
-    generate(k, n, k, holes | {n})
+    generate(k, n-1, colours-1, holes)
+    generate(k, n, colours, holes | {n})
 
-    cnf = work / f"p{p}.cnf"
-    proof = work / f"p{p}.lrat"
-    formula = generate(k, n, k-1)
+    cnf = work / f"{name}.cnf"
+    proof = work / f"{name}.lrat"
+    formula = generate(k, n, colours-1)
     formula.write(cnf)
     if formula.variables != case["variables"] or len(formula.clauses) != case["clauses"]:
         raise ValueError("formula dimensions disagree")
     del formula
     if sha256(cnf) != case["cnf_sha256"]:
         raise ValueError("generated CNF hash disagrees")
-    with gzip.open(ROOT / f"p{p}.lrat.gz", "rb") as compressed, proof.open("wb") as out:
+    with gzip.open(ROOT / f"{name}.lrat.gz", "rb") as compressed, proof.open("wb") as out:
         shutil.copyfileobj(compressed, out)
     if sha256(proof) != case["lrat_sha256"]:
         raise ValueError("decompressed LRAT hash disagrees")
     subprocess.run([lean, "--run", str(ROOT / "ReplayLRAT.lean"), str(cnf), str(proof)], check=True)
-    print(f"w2({k};{k}) = {n}, r_{k}({n}) = {n-k}", flush=True)
+    print(f"w2({k};{colours}) = {n}, r_{k}({n}) = {n-colours}", flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("primes", type=int, nargs="*")
+    parser.add_argument("numbers", type=int, nargs="*", help="diagonal primes, or progression lengths with --gaps")
+    parser.add_argument("--gaps", action="store_true", help="verify the two fixed-colour thresholds for Conjecture 4.3")
     parser.add_argument("--lean", default="lean", help="Lean 4.33.1 executable")
     args = parser.parse_args()
-    cases = json.loads((ROOT / "cases.json").read_text(encoding="utf-8"))
-    requested = set(args.primes) if args.primes else {c["p"] for c in cases}
-    if requested - {c["p"] for c in cases}:
-        parser.error("no certificate for one of the requested primes")
+    source, key = ("gaps.json", "k") if args.gaps else ("cases.json", "p")
+    cases = json.loads((ROOT / source).read_text(encoding="utf-8"))
+    available = {c[key] for c in cases}
+    requested = set(args.numbers) if args.numbers else available
+    if requested - available:
+        parser.error("no certificate for one of the requested numbers")
     for case in cases:
-        if case["p"] in requested:
+        if case[key] in requested:
             with tempfile.TemporaryDirectory() as temp:
                 verify(case, Path(temp), args.lean)
