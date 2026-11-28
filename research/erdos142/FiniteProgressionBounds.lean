@@ -76,4 +76,12 @@ theorem four_153 : 61 ≤ r 4 153 :=
   certificate (mask := 19703467579924657412603092942301318973245622126)
     (by decide) (by decide) (by decide)
 
+theorem four_149 : 61 ≤ r 4 149 :=
+  certificate (mask := 1213055711209555209569765077164901522427544430)
+    (by decide) (by decide) (by decide)
+
+theorem four_153_sixty_two : 62 ≤ r 4 153 :=
+  certificate (mask := 16166028187017467835195225685501451649676876250)
+    (by decide) (by decide) (by decide)
+
 end KoaOkano.ProgressionWitness
