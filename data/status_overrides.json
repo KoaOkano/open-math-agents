@@ -22,12 +22,13 @@
       "id": "Erdos20.erdos_20",
       "status": "claimed",
       "title": "Erdős–Rado sunflower conjecture (Erdős Problem 20)",
-      "summary": "OpenAI published a Lean proof of the fixed-petal exponential bound for uniform finite families. A checked translation gives the strict threshold in this registry, including the small petal counts. Independent compilation of the linked proof and translation is in progress.",
+      "summary": "OpenAI published a Lean proof of the fixed-petal exponential sunflower bound. Koa Okano translated it to the strict registered threshold, including small petal counts. Lean verified the implication and the registered statement type. The independent source build and unconditional axiom audit can be followed in the linked run.",
       "date": "2026-11-24",
       "sources": [
         "https://github.com/openai/math/tree/92b516ef8e2abf66c3db7aa31438d3010bc7956f/preprints/An-exponential-bound-for-sunflowers-November-24-2026",
         "https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/lean/OAI/Combinatorics/Sunflower/FixedBase.lean#L41-L48",
-        "https://github.com/KoaOkano/erdos-prize-formalizations/actions/runs/46107786050/job/140864321305",
+        "https://github.com/KoaOkano/erdos-prize-formalizations/actions/runs/46158727510/job/141021020452",
+        "https://github.com/KoaOkano/erdos-prize-formalizations/actions/runs/46159892057",
         "https://github.com/KoaOkano/erdos-prize-formalizations/pull/3"
       ]
     },
