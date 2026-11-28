@@ -15,8 +15,9 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "318d3bcb19bb6f9ae811f7c2f8870ba5418449e1"
 OWNER = "KoaOkano"
-REPO = "GuillaumeBAUD-coder/open-math-agents"
+REPO = "lefttosolve2/open-math-agents"
 UPSTREAM = f"https://github.com/{REPO}"
+PR_BASES = (UPSTREAM + "/pull/", "https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/")
 
 
 def git(*args):
@@ -43,7 +44,7 @@ def receipt_rows():
 
 
 def pr_number(cell):
-    link = re.search(re.escape(f"{UPSTREAM}/pull/") + r"(\d+)\)", cell)
+    link = re.search("(?:" + "|".join(map(re.escape, PR_BASES)) + r")(\d+)\)", cell)
     return int(link[1]) if link else None
 
 
@@ -73,8 +74,8 @@ def certificate_credit(problem, number, ledger_status):
     holder = cert.get("holder") or {}
     handle = holder.get("handle") or ""
     polarity = cert.get("result")
-    proof_url = f"{UPSTREAM}/pull/{number}"
-    matching_role = any(r.get("role") == "proof" and r.get("item") == problem and r.get("pr") == proof_url
+    proof_urls = {base + str(number) for base in PR_BASES}
+    matching_role = any(r.get("role") == "proof" and r.get("item") == problem and r.get("pr") in proof_urls
                         for r in holder.get("roles", []) if isinstance(r, dict))
     if (handle.casefold() != OWNER.casefold() or (cert.get("problem") or {}).get("id") != problem
             or polarity not in ("proof", "disproof") or not matching_role):
@@ -188,18 +189,34 @@ def proof_queue(tip):
             recheck.append(problem)
             continue
         local = git("hash-object", f"--path={statement}", statement)[0]
-        change = git("status", "--porcelain", "--", statement, proof)
-        if local != blobs[statement] or change:
+        if local != blobs[statement]:
             recheck.append(problem)
             continue
-        commit = git("log", "-1", "--format=%H", "--", proof)[0]
         source = (ROOT / proof).read_text(encoding="utf-8")
         theorem = re.findall(r"^theorem OMA\.(solution|disproof)\s*:", source, re.MULTILINE)
         if len(theorem) != 1:
             recheck.append(problem)
             continue
+        polarity = "disproof" if theorem[0] == "disproof" else "proof"
+        if git("status", "--porcelain", "--", statement, proof):
+            # A checked proof can be private until the statement is merged.
+            path = ROOT / ".oma" / f"kernel-pass-{problem}.json"
+            try:
+                audit = json.loads(path.read_text(encoding="utf-8-sig"))
+            except (OSError, ValueError):
+                audit = {}
+            proof_blob = git("hash-object", f"--path={proof}", proof)[0]
+            if (audit.get("id") != problem or audit.get("polarity") != polarity or
+                    not audit.get("rootTarget") or
+                    audit.get("blobs") != {"statements": local, "proofs": proof_blob}):
+                recheck.append(problem)
+                continue
+            ready.append({"id": problem, "statement": statement_pr, "commit": None,
+                          "proofBlob": proof_blob, "polarity": polarity})
+            continue
+        commit = git("log", "-1", "--format=%H", "--", proof)[0]
         ready.append({"id": problem, "statement": statement_pr, "commit": commit,
-                      "polarity": "disproof" if theorem[0] == "disproof" else "proof"})
+                      "polarity": polarity})
     return {"tip": tip, "ready": ready, "completed": completed, "recheck": recheck}
 
 
