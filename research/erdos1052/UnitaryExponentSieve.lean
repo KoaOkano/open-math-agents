@@ -15,7 +15,7 @@ namespace KoaOkano.UnitarySquareSieve
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
 
-private theorem no_square_in_factors {n q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+theorem no_square_in_factors {n q : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (onlyThree : ∀ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n ↔ p = 3)
     (hq : q.Prime) (hq2 : q ≠ 2) (hq3 : q ≠ 3) :
     (¬ q^2 ∣ 2^(n.factorization 2)+1) ∧ (¬ q^2 ∣ 3^(n.factorization 3)+1) := by
