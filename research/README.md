@@ -4,7 +4,7 @@
 
 Conjecture 4.3 of Maran, Reddy, Sharma and Tripathi predicts that two differences of mixed van der Waerden numbers are at most `k`. At `k = 3, r = 4`, direct enumeration in Lean gives `w₂(3;4) = 8`, `w₂(4;4) = 12` and `w₂(4;5) = 14`. The two differences are 4 and 6. These are entries in the authors' own table. Their Corollary 2.6(i) and Theorem 2.9 also give a diagonal difference of `p+2` for every odd prime `p`. [Checked disproof](erdos142/MixedGapCounterexample.lean) · [Published conjecture, p. 900](https://web.iitd.ac.in/~atripath/publications/mixed_van_der_Waerden.pdf#page=16) · [Event activity](https://lefttosolve.com/p/Erdos142.erdos_142.variants.isTheta)
 
-A 61-element subset of `[1,153]` contains no four-term arithmetic progression of positive step. The Lean certificate checks the membership mask, cardinality and all possible steps. [Finite certificate](erdos142/FiniteProgressionBounds.lean) · [Event activity](https://lefttosolve.com/p/Erdos142.erdos_142.variants.isTheta)
+There is a 61-element subset of `[1,149]` and a 62-element subset of `[1,153]` with no four-term arithmetic progression of positive step. The Lean certificates check each membership mask, cardinality and all possible steps. [Finite certificates](erdos142/FiniteProgressionBounds.lean) · [Event activity](https://lefttosolve.com/p/Erdos142.erdos_142.variants.isTheta)
 
 For any number of colours `q`, the strict inequality `q r_k(N) < N` forces a monochromatic progression in `[1,N]` whenever `k > 1`. A second lemma applies this to the event's rounded colour count under an explicit fifth-power logarithmic density bound. [Lean lemmas](erdos142/ColorThreshold.lean) · [Colouring step](https://lefttosolve.com/p/Erdos142.erdos_142.variants.lower.R1.H2.R2.H1)
 
