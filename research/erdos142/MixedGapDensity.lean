@@ -109,7 +109,8 @@ open Classical in
 noncomputable def smallExtrema (k t X : ℕ) : Finset ℕ :=
   (Finset.range (X+1)).filter (fun n => r (k+1) n < r k n+t)
 
-private theorem distance_of_residue {a b C : ℕ} (hab : a < b) (same : a%C=b%C) : a+C ≤ b := by
+/-- Distinct members of the same residue class are at least one period apart. -/
+theorem distance_of_residue {a b C : ℕ} (hab : a < b) (same : a%C=b%C) : a+C ≤ b := by
   have ha := Nat.mod_add_div a C
   have hb := Nat.mod_add_div b C
   have hq : a/C < b/C := by
@@ -190,7 +191,8 @@ theorem card_smallColours {k : ℕ} (hk : 1 < k) (g s X : ℕ) :
 
 open Filter Topology
 
-private theorem density_bound {a f : ℕ → ℕ} {C m : ℕ} (hm : 0 < m)
+/-- A sublinear counting bound remains sublinear after a fixed dilation. -/
+theorem density_bound {a f : ℕ → ℕ} {C m : ℕ} (hm : 0 < m)
     (bound : ∀ X, a X ≤ C*(f (m*X)+1))
     (h : Tendsto (fun n : ℕ => (f n : ℝ)/n) atTop (𝓝 0)) :
     Tendsto (fun X : ℕ => (a X : ℝ)/X) atTop (𝓝 0) := by
