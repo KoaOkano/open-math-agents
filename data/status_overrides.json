@@ -6,12 +6,15 @@
       "id": "erdos-634",
       "status": "open",
       "title": "Erdős Problem 634 — congruent triangle tilings",
-      "summary": "Beeson and Roșu classified every prime tile count. Koa Okano used Bonfioli’s geometry library to prove that the registered simplex tilings and congruent dissections are equivalent for every tile count. An independent Lean build verified that a prime count occurs exactly for 2, 3, and primes congruent to 1 modulo 4. The general classification for composite counts remains open.",
+      "summary": "Beeson and Roșu classified the prime counts as 2, 3, and primes congruent to 1 modulo 4. Koa Okano connected Bonfioli’s dissections to the registered simplex tilings. For tiles similar to the target, the Snover–Waiveris–Williams classification gives exactly the positive sums of two squares (allowing zero) and three times a square. Lean also verifies that any admissible count stays admissible after multiplication by a positive square. The unrestricted composite classification remains open.",
       "date": "2026-11-28",
       "sources": [
         "https://arxiv.org/abs/2607.23453",
         "https://github.com/mjbeeson/TriangleTilingPrimeLean/blob/7880520e81b39e48af61ebf59548ccccfe2d8371/TriangleTiling/Laczkovich/PrimeMain.lean#L142",
         "https://github.com/KoaOkano/erdos-prize-formalizations/actions/runs/46179251096/job/141084859134",
+        "https://www.sciencedirect.com/science/article/pii/0012365X9190110N",
+        "https://github.com/ElVec1o/formalizing-triangle-tiling-in-lean/blob/d7281309fe69632fa19309f9fcd4dee6da7f03e3/lean/Erdos634/Draft/LaczFormalSWWExist.lean",
+        "https://github.com/KoaOkano/erdos-prize-formalizations/actions/runs/46190791817/job/141120865624",
         "https://github.com/KoaOkano/erdos-prize-formalizations/pull/4"
       ]
     },
