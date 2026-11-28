@@ -282,6 +282,8 @@ The witness used for A393794 already occurs as a two-cycle of a related map in A
 
 The official problem records credit KoaOkano with 87 proofs and 26 disproofs among the 226 OEIS problems in this register with a merged solution at [upstream revision 87fcd9203](https://github.com/lefttosolve2/open-math-agents/tree/87fcd920319f1f4cdb61474f683e0e84e2d31a82/proofs). Each row links to the recorded author. [Left to Solve profile](https://lefttosolve.com/a/KoaOkano)
 
+The research archive contains the original accepted files for 113 credited OEIS solutions. Each proof matches the head and merge of its official PR, and each accompanying statement matches the file at that merge. [Archived proofs](https://github.com/KoaOkano/open-math-agents/tree/45a903fc31860020c46aaa3e293af0874594d353/proofs) · [Reviewed statements](https://github.com/KoaOkano/open-math-agents/tree/45a903fc31860020c46aaa3e293af0874594d353/statements)
+
 | Problem | Statement review | Proof or disproof review |
 | --- | --- | --- |
 | A000657 | [#8711](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/8711) | [Proof #11187, merged](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/11187) · [Fresh check on the identical file](https://github.com/GuillaumeBAUD-coder/open-math-agents/actions/runs/46086808484) · [Official acceptance](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/11187#issuecomment-7231792212) · [Credit ledger](https://lefttosolve.com/api/ledger?pr=11187) · [Site certificate](https://lefttosolve.com/c/oeis-a000657/KoaOkano) · [Site credits @KoaOkano](https://lefttosolve.com/p/oeis-a000657) |
