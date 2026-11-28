@@ -84,4 +84,23 @@ theorem four_153_sixty_two : 62 ≤ r 4 153 :=
   certificate (mask := 16166028187017467835195225685501451649676876250)
     (by decide) (by decide) (by decide)
 
+set_option maxRecDepth 100000
+set_option maxHeartbeats 3000000
+
+theorem diagonal_15 : 170 ≤ r 15 185 :=
+  certificate (mask := 0x1fff7ffbffdffefff7ffbffdffefff7ffbffdffefff7ffc)
+    (by decide) (by decide +kernel) (by decide +kernel)
+
+theorem diagonal_21 : 362 ≤ r 21 383 :=
+  certificate (mask := 0x7ffff7fffeffffdffffbffff7fffeffffdffffbffff7fffeffffdffffbffff7fffeffffdffffbffff7fffeffffdffffc)
+    (by decide) (by decide +kernel) (by decide +kernel)
+
+theorem diagonal_25 : 530 ≤ r 25 555 :=
+  certificate (mask := 0x7fffff7ffffefffffdfffffbfffff7ffffefffffdfffffbfffff7ffffefffffdfffffbfffff7ffffefffffdfffffbfffff7ffffefffffdfffffbfffff7ffffefffffdfffffc)
+    (by decide) (by decide +kernel) (by decide +kernel)
+
+theorem diagonal_33 : 962 ≤ r 33 995 :=
+  certificate (mask := 0x7fffffff7ffffffefffffffdfffffffbfffffff7ffffffefffffffdfffffffbfffffff7ffffffefffffffdfffffffbfffffff7ffffffefffffffdfffffffbfffffff7ffffffefffffffdfffffffbfffffff7ffffffefffffffdfffffffbfffffff7ffffffefffffffdfffffffbfffffff7ffffffefffffffdfffffffc)
+    (by decide) (by decide +kernel) (by decide +kernel)
+
 end KoaOkano.ProgressionWitness

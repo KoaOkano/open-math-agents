@@ -1,0 +1,42 @@
+[
+  {
+    "p": 13,
+    "k": 15,
+    "threshold": 185,
+    "variables": 9861,
+    "clauses": 46027,
+    "cnf_sha256": "1b214058926ae85e77bb1b89ab66d2c7fcb7173fbf0fba580335e2e801b6374b",
+    "lrat_sha256": "4c0ec59cc2af802502e66b4d874dbc5d4b50f65f757d352c2dee4351932a6e06",
+    "actions": 6573
+  },
+  {
+    "p": 19,
+    "k": 21,
+    "threshold": 383,
+    "variables": 37664,
+    "clauses": 180261,
+    "cnf_sha256": "43aa5d2f3c8991297f59db4e48856eb2d35d6622292076c5fc7a649282cf2365",
+    "lrat_sha256": "020d64d579b106a72b537d860f4a994f43a95a75b83f0d5a2187339ad570d382",
+    "actions": 220518
+  },
+  {
+    "p": 23,
+    "k": 25,
+    "threshold": 555,
+    "variables": 76081,
+    "clauses": 367810,
+    "cnf_sha256": "c9a0fc7375ba9d6791f5d25c039fec61b1785ef744a83e4eed6481b65201f3eb",
+    "lrat_sha256": "6729c7ea21bea2458dcd6e512a3e0b7d48e2eeffa4fb37767342219e46c362aa",
+    "actions": 455901
+  },
+  {
+    "p": 31,
+    "k": 33,
+    "threshold": 995,
+    "variables": 216665,
+    "clauses": 1047649,
+    "cnf_sha256": "104a6f389bfb58feae507cd8e929e4e2f097e524699a8a86d5e715e60f0c5953",
+    "lrat_sha256": "c68d5ca4be4eaea24f0fd3b99fb11d3dd7e40cc93e1e8e9bd712b52d4a3ca320",
+    "actions": 510177
+  }
+]
