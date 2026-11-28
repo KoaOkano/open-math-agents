@@ -276,6 +276,12 @@ private theorem forcing_exists {k : ℕ} (hk : 1 < k) (c : ℕ) : Forces k c (k*
 private theorem first_forces {k : ℕ} (hk : 1 < k) (c : ℕ) : Forces k c (w2 k c) :=
   Nat.sInf_mem (s := {N : ℕ | Forces k c N}) ⟨k*c, forcing_exists hk c⟩
 
+theorem w2_le_iff {k c N : ℕ} (hk : 1 < k) : w2 k c ≤ N ↔ Forces k c N :=
+  ⟨fun h => forces_mono h (first_forces hk c), fun h => Nat.sInf_le (s := {n : ℕ | Forces k c n}) h⟩
+
+theorem w2_le_mul {k : ℕ} (hk : 1 < k) (c : ℕ) : w2 k c ≤ k*c :=
+  (w2_le_iff hk).mpr (forcing_exists hk c)
+
 /-- An extension that adds e positions and at least e-1 members gives a
 diagonal mixed-number difference of at least e. -/
 theorem diagonal_gap_of_extension {k c e : ℕ} (hk : 1 < k) (hc : 0 < c) (he : 0 < e)
