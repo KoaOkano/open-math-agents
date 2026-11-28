@@ -1,4 +1,4 @@
-import OMAReductions.R_erdos_132_R1_H1_R1
+import OMAReductions.R_erdos_132_R1_H1_R2
 import Mathlib
 
 /-!
@@ -279,7 +279,7 @@ theorem lineCoverRare (A : Finset Plane) (C : Finset (Finset Plane)) (nonempty :
 
 end OMA.RareLayers
 
-theorem OMA.solution : OMA.R_erdos_132_R1_H1_R1.H2 := by
+theorem OMA.solution : OMA.R_erdos_132_R1_H1_R2.H2 := by
   intro A C ne covered lines size
   apply OMA.RareLayers.lineCoverRare A C ne covered lines 2
   linarith
