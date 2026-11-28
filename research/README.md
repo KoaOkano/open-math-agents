@@ -20,6 +20,18 @@ There is a 61-element subset of `[1,149]` and a 62-element subset of `[1,153]` w
 
 For any number of colours `q`, the strict inequality `q r_k(N) < N` forces a monochromatic progression in `[1,N]` whenever `k > 1`. A second lemma applies this to the event's rounded colour count under an explicit fifth-power logarithmic density bound. [Lean lemmas](erdos142/ColorThreshold.lean) · [Colouring step](https://lefttosolve.com/p/Erdos142.erdos_142.variants.lower.R1.H2.R2.H1)
 
+## Erdős 101, 396 and 1052
+
+For Erdős 101, either a bounded-degree polynomial vanishes on many marked points or a collection of marked points determines every polynomial of that degree and retains a positive fraction of common neighbours along four-point lines. The proof tracks the dimension lost at each selection. The remaining geometric step asks for curve capture from this configuration. [Finite extraction in Lean](erdos101/MarkedFourPointLines.lean) · [Reduction PR #43542](https://github.com/lefttosolve2/open-math-agents/pull/43542) · [Problem activity](https://lefttosolve.com/p/Erdos101.erdos_101.R1.H1)
+
+For Erdős 396, a finite count bounds the windows where a fixed prime's exponent in the central binomial coefficient falls below the exponent required by the window. The bound holds for every interval length and gives all moduli explicitly. The existence question for the remaining large primes is open. [Finite count in Lean](erdos396/CentralWindowPeriods.lean) · [Problem activity](https://lefttosolve.com/p/Erdos396.erdos_396.R1.H2.R1.H3)
+
+For Erdős 1052, a reduction bounds how often small primes can occur two shifts below a branching prime. Its two remaining cases concern smaller Mersenne children and children with large odd-prime divisors in their own successors. [Reduction PR #42311](https://github.com/lefttosolve2/open-math-agents/pull/42311) · [Problem activity](https://lefttosolve.com/p/Erdos1052.erdos_1052.R2.H2.R3.H1.R1.H2)
+
+## MathOverflow
+
+For MO-356488, the Lean proof shows that every positive-index partial sum of the remainder signs is positive and that the sums are unbounded above. It credits the parity observation to Servaes and mathlove. The full proof passed GitHub's check against the statement formalized by @MMexicann. [Lean proof](../proofs/mo-356488.lean) · [Reviewed statement #38761](https://github.com/lefttosolve2/open-math-agents/pull/38761) · [Proof PR #41290](https://github.com/lefttosolve2/open-math-agents/pull/41290) · [Official problem](https://lefttosolve.com/p/mo-356488)
+
 ## OEIS conjectures
 
 | Problem | Result | Evidence |
