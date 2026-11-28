@@ -355,6 +355,81 @@ private lemma long_hit {n k c} (hk : 0 < k) (hkn : k ≤ n) (hp : Pal n c) (ha :
   · exact fromAP_hits hp ha true _ _ (Nat.succ_pos _) (by assumption)
   · exact fromAP_hits hp ha true 0 1 (by decide) (by change 0+(k-1)*1<n; omega)
 
+private def differenceMask (d : Nat) :=
+  if d < 8 then
+    if d < 4 then
+      if d < 2 then
+        0xffff
+      else
+        if d < 3 then
+          0x55555555
+        else
+          0x249249249249
+    else
+      if d < 6 then
+        if d < 5 then
+          0x1111111111111111
+        else
+          0x8421084210842108421
+      else
+        if d < 7 then
+          0x41041041041041041041041
+        else
+          0x204081020408102040810204081
+  else
+    if d < 12 then
+      if d < 10 then
+        if d < 9 then
+          0x1010101010101010101010101010101
+        else
+          0x8040201008040201008040201008040201
+      else
+        if d < 11 then
+          0x40100401004010040100401004010040100401
+        else
+          0x200400801002004008010020040080100200400801
+    else
+      if d < 14 then
+        if d < 13 then
+          0x1001001001001001001001001001001001001001001001
+        else
+          0x8004002001000800400200100080040020010008004002001
+      else
+        if d < 15 then
+          0x40010004001000400100040010004001000400100040010004001
+        else
+          0x200040008001000200040008001000200040008001000200040008001
+
+private def storedLong (v : Nat) : Nat :=
+  let a := v % 119
+  let d := v / 119 + 1
+  if a + 15*d < 238 then
+    let m := differenceMask d
+    ((m <<< a) ||| (m <<< (237-(a+15*d)))) &&& 0x7fffffffffffffffffffffffffffff
+  else 65535
+
+set_option maxHeartbeats 30000000 in
+set_option maxRecDepth 100000 in
+private theorem storedLong_ok :
+    ∀ v : Fin 2048, storedLong v.val = longMask 238 16 v.val := by
+  decide +kernel
+
+private def quickLong (n k v : Nat) : Nat :=
+  if n = 238 ∧ k = 16 ∧ v < 2048 then storedLong v else longMask n k v
+
+private theorem quickLong_hit {n k c} (hk : 0 < k) (hkn : k ≤ n) (hp : Pal n c)
+    (ha : Avoid n k c) (v : Nat) :
+    ∃ i, (quickLong n k v).testBit i = true ∧ c i = true := by
+  unfold quickLong
+  split
+  · obtain ⟨rfl,rfl,hv⟩ := ‹_ ∧ _ ∧ _›
+    rw [storedLong_ok ⟨v,hv⟩]
+    exact long_hit hk hkn hp ha v
+  · exact long_hit hk hkn hp ha v
+
+private def streamLog (w : Nat) : Nat :=
+  if w < 2^128 then logStages 7 w else if w < 2^16384 then logStages 14 w else w.log2
+
 private def remaining (m b : Nat) := m ^^^ (m &&& b)
 
 private lemma hit_remaining {c m b} (hb : Blue c b)
@@ -371,8 +446,8 @@ private lemma hit_remaining {c m b} (hb : Blue c b)
 private def redSteps {n k} (U : Rules n k) : Nat → Nat → Nat → Nat → Option (Nat × Nat)
   | 0, _, r, b => some (r,b)
   | f+1, stream, r, b =>
-    let m := remaining (longMask n k (stream%2048)) b
-    let p := m.log2
+    let m := remaining (quickLong n k (stream%2048)) b
+    let p := fastLog m
     if m = 2^p then redSteps U f (stream/2048) (r ||| 2^p) (addedBlue n U.unary r b p)
     else none
 
@@ -388,7 +463,7 @@ private lemma steps_sound {n k c} (U : Rules n k) (hk : 0 < k) (hkn : k ≤ n)
     simp only [redSteps] at pass
     split at pass
     · rename_i eq
-      obtain ⟨i,hi,ri⟩ := hit_remaining hb (long_hit hk hkn hp ha (stream%2048))
+      obtain ⟨i,hi,ri⟩ := hit_remaining hb (quickLong_hit hk hkn hp ha (stream%2048))
       rw [eq, Nat.testBit_two_pow, decide_eq_true_eq] at hi
       have rp := hi.symm ▸ ri
       exact ih _ _ _ (insertRed hr rp) (added_sound U hp ha hr hb rp) pass
@@ -400,12 +475,12 @@ private inductive RedTree where
 
 private def redCheck {n k} (U : Rules n k) : RedTree → Nat → Nat → Bool
   | .endAt w clash, r, b =>
-    match redSteps U (w.log2/11) w r b with
+    match redSteps U (streamLog w / 11) w r b with
     | none => false
     | some (rr,bb) =>
-      if clash=0 then rr &&& bb != 0 else remaining (longMask n k (clash-1)) bb == 0
+      if clash=0 then rr &&& bb != 0 else remaining (quickLong n k (clash-1)) bb == 0
   | .branch w p l t, r, b =>
-    match redSteps U (w.log2/11) w r b with
+    match redSteps U (streamLog w / 11) w r b with
     | none => false
     | some (rr,bb) => redCheck U l (rr ||| 2^p) (addedBlue n U.unary rr bb p) &&
         redCheck U t rr (bb ||| 2^p)
@@ -418,7 +493,7 @@ private lemma checked {n k} (U : Rules n k) (hk : 0 < k) (hkn : k ≤ n) (t : Re
   intro c hp ha hr hb
   induction t generalizing r b with
   | endAt w clash =>
-    cases e : redSteps U (w.log2/11) w r b with
+    cases e : redSteps U (streamLog w / 11) w r b with
     | none => simp [redCheck,e] at pass
     | some st =>
       obtain ⟨rr,bb⟩ := st
@@ -428,10 +503,10 @@ private lemma checked {n k} (U : Rules n k) (hk : 0 < k) (hkn : k ≤ n) (t : Re
       · obtain ⟨i,hi⟩ := Nat.exists_testBit_of_ne_zero (bne_iff_ne.mp pass)
         rw [Nat.testBit_and,Bool.and_eq_true] at hi
         simpa [blue i hi.2] using red i hi.1
-      · obtain ⟨i,hi,_⟩ := hit_remaining blue (long_hit hk hkn hp ha (clash-1))
+      · obtain ⟨i,hi,_⟩ := hit_remaining blue (quickLong_hit hk hkn hp ha (clash-1))
         simp [eq_of_beq pass] at hi
   | branch w p l t il it =>
-    cases e : redSteps U (w.log2/11) w r b with
+    cases e : redSteps U (streamLog w / 11) w r b with
     | none => simp [redCheck,e] at pass
     | some st =>
       obtain ⟨rr,bb⟩ := st
@@ -465,7 +540,7 @@ private def readTree (words : Array Nat) :=
   (words.foldl readNode []).headD (.endAt 1 0)
 
 private def reaches {n k} (U : Rules n k) (w r b rr bb p br : Nat) :=
-  match redSteps U (w.log2/11) w r b with
+  match redSteps U (streamLog w / 11) w r b with
   | none => false
   | some (x,y) => x==rr && y==bb && addedBlue n U.unary x y p==br
 
@@ -473,7 +548,7 @@ private theorem join {n k} (U : Rules n k) (hk : 0<k) (hkn : k≤n) {r b}
     (w rr bb p br : Nat) (pass : reaches U w r b rr bb p br=true)
     (l : Refutes U (rr ||| 2^p) br) (t : Refutes U rr (bb ||| 2^p)) : Refutes U r b := by
   intro c hp ha hr hb
-  cases e : redSteps U (w.log2/11) w r b with
+  cases e : redSteps U (streamLog w / 11) w r b with
   | none => simp [reaches,e] at pass
   | some st =>
     obtain ⟨x,y⟩ := st
