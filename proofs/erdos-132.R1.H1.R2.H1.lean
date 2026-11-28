@@ -1,28 +1,21 @@
-import OMAReductions.R_erdos_132_R1_H1_R1
+import OMAReductions.R_erdos_132_R1_H1_R2
 import Mathlib
 
 /-!
-# The five-point case of the Erdős–Pach problem
+# Five and six planar points have two rare distances
 
-A planar set of at least five points with at most two positive distances has
-exactly five points, and both distances are rare. Consequently every five-point
-planar set has at least two distances of unordered multiplicity at most five.
+We count unordered pairs of distinct points. A distance
+is rare if it occurs at least once and at most as many times as there are points.
+The proof uses the registered definitions by @YourFriendPollux and the multiplicity
+bound formalized by @TanmayPatil-1. Erdős and Fishburn (1996) give the classical
+maximum size of a planar two-distance set.
 
-Erdős and Fishburn record the stronger classification of extremal two-distance
-sets as regular pentagons in *Maximum planar sets that determine k distances*,
-Discrete Mathematics 160 (1996), 115–125, doi:10.1016/0012-365X(95)00153-N.
-
-This proof uses rank two of the planar Gram matrix. A point with three neighbors
-at distance r leaves seven unspecified pairs among five points. For each of the
-128 assignments of the two possible distances, a displayed polynomial identity
-contradicts the positivity of the squared distance ratio. Lean checks every
-identity by ring normalization. Counting degrees finishes the proof.
-
-Lean formalization by Koa Okano (@KoaOkano) with OpenAI Codex.
+Lean proofs by Koa Okano (@KoaOkano) with OpenAI Codex.
 -/
 
 open Finset
 open scoped Classical
+
 namespace PrizeFormalizations.Erdos132.TwoDistances
 
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
@@ -502,7 +495,196 @@ theorem fivePoints (A : Finset Plane) (size : A.card = 5) : 2 ≤ (rareDistances
   rw [size] at h
   omega
 
+/-- On a line, the distances from an endpoint distinguish all other points. -/
+theorem collinearLengths (B : Finset Plane) (line : Collinear ℝ (B : Set Plane)) :
+    B.card - 1 ≤ (B.offDiag.image (fun p => dist p.1 p.2)).card := by
+  classical
+  rcases B.eq_empty_or_nonempty with rfl | inhabited
+  · simp
+  obtain ⟨p,v,param⟩ := (collinear_iff_exists_forall_eq_smul_vadd _).mp line
+  let u (z : Plane) : ℝ := if hz : z ∈ B then (param z hz).choose else 0
+  have rep (z : Plane) (hz : z ∈ B) : z = u z • v +ᵥ p := by
+    simpa only [u,dif_pos hz] using (param z hz).choose_spec
+  obtain ⟨o,ho,small⟩ := B.exists_min_image u inhabited
+  have radial (z : Plane) (hz : z ∈ B) : dist z o = (u z-u o)*‖v‖ := by
+    calc
+      dist z o = dist (u z • v +ᵥ p) (u o • v +ᵥ p) :=
+        congrArg₂ dist (rep z hz) (rep o ho)
+      _ = _ := by
+        rw [dist_eq_norm]
+        simp only [vadd_eq_add,add_sub_add_right_eq_sub,← sub_smul,norm_smul,
+          Real.norm_eq_abs,abs_of_nonneg (sub_nonneg.mpr (small z hz))]
+  let f (z : Plane) := dist z o
+  have inject : Set.InjOn f (↑(B.erase o) : Set Plane) := by
+    intro a ha b hb eq
+    obtain ⟨_,aB⟩ := mem_erase.mp ha
+    obtain ⟨_,bB⟩ := mem_erase.mp hb
+    change dist a o = dist b o at eq
+    rw [radial a aB,radial b bB] at eq
+    by_cases hv : v=0
+    · simpa [hv] using (rep a aB).trans (by simpa [hv] using (rep b bB).symm : u a • v +ᵥ p = b)
+    have h : u a - u o = u b - u o := mul_right_cancel₀ (norm_ne_zero_iff.mpr hv) eq
+    have ab : u a = u b := by linarith
+    exact (rep a aB).trans (ab ▸ (rep b bB).symm)
+  have sub : (B.erase o).image f ⊆ B.offDiag.image (fun q => dist q.1 q.2) := by
+    intro d hd
+    obtain ⟨z,hz,rfl⟩ := mem_image.mp hd
+    obtain ⟨zo,zB⟩ := mem_erase.mp hz
+    exact mem_image.mpr ⟨(z,o),mem_offDiag.mpr ⟨zB,ho,zo⟩,rfl⟩
+  have bound := card_le_card sub
+  rwa [card_image_of_injOn inject,card_erase_of_mem ho] at bound
+
+private lemma bisectorCollinear {x y : Plane} (xy : x ≠ y) :
+    Collinear ℝ (AffineSubspace.perpBisector x y : Set Plane) := by
+  let : Fact (Module.finrank ℝ Plane = 1 + 1) := ⟨by simp⟩
+  apply collinear_iff_finrank_le_one.mpr
+  rw [← direction_affineSpan, AffineSubspace.affineSpan_coe, AffineSubspace.direction_perpBisector]
+  apply le_of_eq
+  exact Submodule.finrank_orthogonal_span_singleton (𝕜 := ℝ) (n := 1)
+    (v := y -ᵥ x) (sub_ne_zero.mpr xy.symm)
+
+private lemma exactDegree (A : Finset Plane) (five : A.card=5) (r t : ℝ) (hr : 0<r) (ht : 0<t)
+    (two : ∀ a ∈ A, ∀ b ∈ A, a ≠ b → dist a b = r ∨ dist a b = t)
+    (o : Plane) (ho : o ∈ A) : (A.filter (fun z => dist o z = r)).card = 2 := by
+  classical
+  let R := A.filter (fun z => dist o z = r)
+  let T := A.filter (fun z => dist o z = t)
+  have cover : A.erase o ⊆ R ∪ T := by
+    intro z hz
+    obtain ⟨zo,zA⟩ := mem_erase.mp hz
+    exact mem_union.mpr ((two o ho z zA zo.symm).imp (fun eq => mem_filter.mpr ⟨zA,eq⟩)
+      (fun eq => mem_filter.mpr ⟨zA,eq⟩))
+  have degR : R.card ≤ 2 := degreeTwo A five.ge r t hr ht two o ho
+  have degT : T.card ≤ 2 := degreeTwo A five.ge t r ht hr (fun a ha b hb ne => (two a ha b hb ne).symm) o ho
+  have count := (card_le_card cover).trans (card_union_le R T)
+  rw [card_erase_of_mem ho, five] at count
+  change R.card = 2
+  omega
+
+/-- Four planar points admit at most one extension to a five-point set with prescribed
+two positive distances. -/
+theorem uniqueExtension (B : Finset Plane) (four : B.card=4) {x y : Plane}
+    (xf : x ∉ B) (yf : y ∉ B) {r t : ℝ} (hr : 0<r) (ht : 0<t)
+    (twoX : ∀ a ∈ insert x B, ∀ b ∈ insert x B, a ≠ b → dist a b = r ∨ dist a b = t)
+    (twoY : ∀ a ∈ insert y B, ∀ b ∈ insert y B, a ≠ b → dist a b = r ∨ dist a b = t) :
+    x = y := by
+  classical
+  by_contra xy
+  have eqDist (o : Plane) (oB : o ∈ B) : dist o x = dist o y := by
+    have ox : o ≠ x := fun e => xf (e ▸ oB)
+    have oy : o ≠ y := fun e => yf (e ▸ oB)
+    have dx := exactDegree _ (by simp [xf,four]) r t hr ht twoX o (mem_insert_of_mem oB)
+    have dy := exactDegree _ (by simp [yf,four]) r t hr ht twoY o (mem_insert_of_mem oB)
+    obtain hx | hx := twoX o (mem_insert_of_mem oB) x (mem_insert_self ..) ox
+    · by_cases hy : dist o y = r
+      · exact hx.trans hy.symm
+      · simp [filter_insert,hx,hy,xf] at dx dy
+        omega
+    obtain hy | hy := twoY o (mem_insert_of_mem oB) y (mem_insert_self ..) oy
+    · by_cases rx : dist o x = r
+      · exact rx.trans hy.symm
+      · simp [filter_insert,rx,hy,yf] at dx dy
+        omega
+    exact hx.trans hy.symm
+  have line : Collinear ℝ (B : Set Plane) := (bisectorCollinear xy).subset
+    (fun o ho => AffineSubspace.mem_perpBisector_iff_dist_eq.mpr (eqDist o ho))
+  have bound := collinearLengths B line
+  have sub : B.offDiag.image (fun q => dist q.1 q.2) ⊆ {r,t} := by
+    intro d hd
+    obtain ⟨⟨a,b⟩,hab,rfl⟩ := mem_image.mp hd
+    obtain ⟨aB,bB,ab⟩ := mem_offDiag.mp hab
+    simpa only [mem_insert,mem_singleton] using
+      twoX a (mem_insert_of_mem aB) b (mem_insert_of_mem bB) ab
+  have upper := (card_le_card sub).trans (Finset.card_le_two (a := r) (b := t))
+  omega
+
+open OMA.S_erdos_132 (rareDistances pairMultiplicity)
+
+/-- Among the fifteen pairs of six planar points, two different positive
+lengths each occur on at most six pairs. -/
+theorem sixPoints (A : Finset Plane) (six : A.card = 6) : 2 ≤ (rareDistances A).card := by
+  classical
+  by_contra! bad
+  let f := fun q : Plane × Plane => dist q.1 q.2
+  let D := A.offDiag.image f
+  have tally := OMA.R_erdos_132_R1.distinct_lt_half_add_rare A (by omega)
+  change D.card < A.card / 2 + (rareDistances A).card at tally
+  have wide : 2 < D.card := by
+    by_contra! few
+    exact (by omega : A.card ≠ 5) (twoDistanceSet A (by omega) few).1
+  have countD : D.card = 3 := by omega
+  have countRare : (rareDistances A).card = 1 := by omega
+  obtain ⟨s,single⟩ := card_eq_one.mp countRare
+  have sRare : s ∈ rareDistances A := by simp [single]
+  have sD : s ∈ D := (mem_filter.mp sRare).1
+  have two : (D.erase s).card = 2 := by rw [card_erase_of_mem sD,countD]
+  obtain ⟨r,t,rt,other⟩ := card_eq_two.mp two
+  have rin : r ∈ D.erase s := by simp [other]
+  have tin : t ∈ D.erase s := by simp [other]
+  obtain ⟨rs,rD⟩ := mem_erase.mp rin
+  obtain ⟨ts,tD⟩ := mem_erase.mp tin
+  have all : D = {s,r,t} := by rw [← other,insert_erase sD]
+  let num := fun d : ℝ => (A.offDiag.filter (fun q => f q = d)).card
+  have heavy {d : ℝ} (inD : d ∈ D) (ne : d ≠ s) : 14 ≤ num d := by
+    have large : A.card < pairMultiplicity A d := by
+      by_contra! small
+      have yes : d ∈ rareDistances A := mem_filter.mpr ⟨inD,OMA.R_erdos_132_R1.multiplicity_pos inD,small⟩
+      simp [single,ne] at yes
+    change A.card < num d / 2 at large
+    omega
+  have hr := heavy rD rs
+  have ht := heavy tD ts
+  have partition : ∑ d ∈ D, num d = 30 := by
+    change ∑ d ∈ D, (A.offDiag.filter (fun q => f q = d)).card = 30
+    rw [sum_card_fiberwise_eq_card_filter,filter_eq_self.mpr (fun q hq => mem_image_of_mem f hq)]
+    simp [offDiag_card,six]
+  rw [all] at partition
+  simp [rs.symm,ts.symm,rt] at partition
+  have small : num s ≤ 2 := by omega
+  obtain ⟨⟨x,y⟩,edge,equal⟩ := mem_image.mp sD
+  obtain ⟨xA,yA,xy⟩ := mem_offDiag.mp edge
+  have flipped : f (y,x) = s := (dist_comm y x).trans equal
+  have pairSet : ({(x,y),(y,x)} : Finset (Plane × Plane)) ⊆ A.offDiag.filter (fun q => f q = s) := by
+    exact insert_subset (mem_filter.mpr ⟨edge,equal⟩) (singleton_subset_iff.mpr
+      (mem_filter.mpr ⟨mem_offDiag.mpr ⟨yA,xA,xy.symm⟩,flipped⟩))
+  have diffPair : (x,y) ≠ (y,x) := fun h => xy (congrArg Prod.fst h)
+  have onlyPair := eq_of_subset_of_card_le pairSet (by simpa [num,diffPair] using small)
+  have otherDist (a b : Plane) (aA : a ∈ A) (bA : b ∈ A) (ab : a ≠ b)
+      (noxy : (a,b) ≠ (x,y)) (noyx : (a,b) ≠ (y,x)) : dist a b = r ∨ dist a b = t := by
+    have e : (a,b) ∈ A.offDiag := mem_offDiag.mpr ⟨aA,bA,ab⟩
+    have ns : f (a,b) ≠ s := by
+      intro eq
+      have h : (a,b) ∈ A.offDiag.filter (fun q => f q = s) := mem_filter.mpr ⟨e,eq⟩
+      rw [← onlyPair] at h
+      simp [noxy,noyx] at h
+    have mem : f (a,b) ∈ D.erase s := mem_erase.mpr ⟨ns,mem_image_of_mem f e⟩
+    simpa only [other,mem_insert,mem_singleton] using mem
+  let B := (A.erase x).erase y
+  have xf : x ∉ B := by simp [B]
+  have yf : y ∉ B := by simp [B]
+  have four : B.card = 4 := by
+    have ymem : y ∈ A.erase x := mem_erase.mpr ⟨xy.symm,yA⟩
+    simp [B,card_erase_of_mem ymem,card_erase_of_mem xA,six]
+  have subB : B ⊆ A := fun z hz => (mem_erase.mp (mem_erase.mp hz).2).2
+  have pos {d : ℝ} (hit : d ∈ D) : 0 < d := by
+    obtain ⟨⟨a,b⟩,h,rfl⟩ := mem_image.mp hit
+    exact dist_pos.mpr (mem_offDiag.mp h).2.2
+  apply xy (uniqueExtension B four xf yf (pos rD) (pos tD) ?_ ?_)
+  · intro a ha b hb ab
+    have incl : insert x B ⊆ A := insert_subset xA subB
+    have free : y ∉ insert x B := by simp [xy.symm,yf]
+    exact otherDist a b (incl ha) (incl hb) ab
+      (fun eq => free ((show b = y from congrArg Prod.snd eq) ▸ hb))
+      (fun eq => free ((show a = y from congrArg Prod.fst eq) ▸ ha))
+  · intro a ha b hb ab
+    have incl : insert y B ⊆ A := insert_subset yA subB
+    have free : x ∉ insert y B := by simp [xy,xf]
+    exact otherDist a b (incl ha) (incl hb) ab
+      (fun eq => free ((show a = x from congrArg Prod.fst eq) ▸ ha))
+      (fun eq => free ((show b = x from congrArg Prod.snd eq) ▸ hb))
+
 end PrizeFormalizations.Erdos132.TwoDistances
 
-theorem OMA.solution : OMA.R_erdos_132_R1_H1_R1.H1 :=
-  PrizeFormalizations.Erdos132.TwoDistances.twoDistanceSet
+theorem OMA.solution : OMA.R_erdos_132_R1_H1_R2.H1 :=
+  ⟨PrizeFormalizations.Erdos132.TwoDistances.twoDistanceSet,
+    PrizeFormalizations.Erdos132.TwoDistances.sixPoints⟩
