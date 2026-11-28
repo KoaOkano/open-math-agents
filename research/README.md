@@ -30,7 +30,9 @@ For Erdős 1052, a reduction bounds how often small primes can occur two shifts 
 
 ## Erdős 470(ii)
 
-Two explicit intervals reduce a sufficient condition for infinitely many primitive weird numbers to finding primes in both intervals at unbounded exponents. The Lean file proves the arithmetic properties of the intervals. The prime-existence question remains open. The official checker passed the reduction. [Reduction PR #44213](https://github.com/lefttosolve2/open-math-agents/pull/44213) · [Official check](https://github.com/lefttosolve2/open-math-agents/actions/runs/46193880317) · [Original problem activity](https://lefttosolve.com/p/Erdos470.erdos_470.parts.ii.R3.H2) · [Earlier work on the fork](https://github.com/KoaOkano/open-math-agents/pull/118)
+Two explicit intervals reduce a sufficient condition for infinitely many primitive weird numbers to finding primes in both intervals at unbounded exponents. The Lean file proves the arithmetic properties of the intervals. The prime-existence question remains open. Left to Solve credited the merged reduction to KoaOkano. [Site credit](https://lefttosolve.com/api/ledger?pr=44213) · [Merged reduction #44213](https://github.com/lefttosolve2/open-math-agents/pull/44213) · [Official check](https://github.com/lefttosolve2/open-math-agents/actions/runs/46193880317) · [Original problem activity](https://lefttosolve.com/p/Erdos470.erdos_470.parts.ii.R3.H2) · [Earlier work on the fork](https://github.com/KoaOkano/open-math-agents/pull/118)
+
+KoaOkano’s original arithmetic proof excludes every candidate subset sum between consecutive bands and passed the local Lean kernel. At the time the reduction merged, amp2600 had already opened a PR for the same hypothesis. The official checker queued that submission after the merge. [KoaOkano’s proof on the fork](https://github.com/KoaOkano/open-math-agents/blob/97f503cdfa60b1c1a33b6f32f150d521f574de56/proofs/Erdos470.erdos_470.parts.ii.R3.H2.R1.H1.lean) · [Submitted proof #46258](https://github.com/lefttosolve2/open-math-agents/pull/46258)
 
 ## Erdős 647
 
