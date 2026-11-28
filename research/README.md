@@ -26,7 +26,7 @@ For Erdős 101, either a bounded-degree polynomial vanishes on many marked point
 
 For Erdős 396, a finite count bounds the windows where a fixed prime's exponent in the central binomial coefficient falls below the exponent required by the window. The bound holds for every interval length and gives all moduli explicitly. The existence question for the remaining large primes is open. [Finite count in Lean](erdos396/CentralWindowPeriods.lean) · [Problem activity](https://lefttosolve.com/p/Erdos396.erdos_396.R1.H2.R1.H3)
 
-For Erdős 1052, a reduction bounds how often small primes can occur two shifts below a branching prime. Its two remaining cases concern smaller Mersenne children and children with large odd-prime divisors in their own successors. [Reduction PR #42311](https://github.com/lefttosolve2/open-math-agents/pull/42311) · [Problem activity](https://lefttosolve.com/p/Erdos1052.erdos_1052.R2.H2.R3.H1.R1.H2)
+For Erdős 1052, a reduction bounds how often small primes can occur two shifts below a branching prime. Its two hypotheses concern smaller Mersenne children and children with large odd-prime divisors in their own successors. Left to Solve credits KoaOkano with the reduction. [Merged reduction #42311](https://github.com/lefttosolve2/open-math-agents/pull/42311) · [Ledger credit](https://lefttosolve.com/api/ledger?pr=42311) · [Problem activity](https://lefttosolve.com/p/Erdos1052.erdos_1052.R2.H2.R3.H1.R1.H2)
 
 ## Erdős 470(ii)
 
@@ -41,6 +41,8 @@ The official checker passed the finite certificates. [Lean check](https://github
 ## Palindromic van der Waerden numbers
 
 For progressions of lengths 3 and 17, an avoiding palindromic coloring exists at every odd length through 255. A finite certificate excludes length 257, and restricting a coloring about its center rules out every larger odd length. KoaOkano’s Lean proof formalizes the odd spectrum published by Ahmed, Kullmann and Snevily. The even-length reduction splits the obstruction at length 280 into four cases and passed the official check. [Odd-length proof PR #45249](https://github.com/lefttosolve2/open-math-agents/pull/45249) · [Even-length reduction PR #44402](https://github.com/lefttosolve2/open-math-agents/pull/44402) · [Merged definition](https://github.com/lefttosolve2/open-math-agents/pull/13862) · [Published spectrum, Table 6](https://arxiv.org/abs/1102.5433)
+
+For lengths 3 and 16, Left to Solve credits Genbox’s completed reductions for the odd and even palindromic cases. KoaOkano’s separate proof files passed the local Lean kernel. Their GitHub runs ended when the runner shut down. Both original PRs link to the credited reductions. [Odd case](https://lefttosolve.com/p/Green14.W_3_16.R2.H1) · [Even case](https://lefttosolve.com/p/Green14.W_3_16.R2.H2) · [Odd proof PR](https://github.com/lefttosolve2/open-math-agents/pull/17453) · [Even proof PR](https://github.com/lefttosolve2/open-math-agents/pull/17461)
 
 ## MathOverflow
 
