@@ -26,9 +26,13 @@ For Erdős 101, either a bounded-degree polynomial vanishes on many marked point
 
 For Erdős 396, a finite count bounds the windows where a fixed prime's exponent in the central binomial coefficient falls below the exponent required by the window. The bound holds for every interval length and gives all moduli explicitly. The existence question for the remaining large primes is open. [Finite count in Lean](erdos396/CentralWindowPeriods.lean) · [Problem activity](https://lefttosolve.com/p/Erdos396.erdos_396.R1.H2.R1.H3)
 
+For primes $p<r$ and $n=cpr+i$ with $2i<p$ and $2n<p^3$, the product $pr$ divides $\binom{2n}{n}$ exactly when $p\le 2(cr\bmod p)$ and $r\le 2(cp\bmod r)$. For $c=1$, these conditions become $3p\le 2r$ and $r\le 2p$. Kummer’s theorem gives the equivalence because only the second base-prime digit can produce a carry. [Lean proof](erdos396/SemiprimeCarrySectors.lean) · [Problem activity](https://lefttosolve.com/p/Erdos396.erdos_396.R3.H2)
+
 For Erdős 1052, a reduction bounds how often small primes can occur two shifts below a branching prime. Its two hypotheses concern smaller Mersenne children and children with large odd-prime divisors in their own successors. Left to Solve credits KoaOkano with the reduction. [Merged reduction #42311](https://github.com/lefttosolve2/open-math-agents/pull/42311) · [Ledger credit](https://lefttosolve.com/api/ledger?pr=42311) · [Problem activity](https://lefttosolve.com/p/Erdos1052.erdos_1052.R2.H2.R3.H1.R1.H2)
 
 For the 17-divisible exponent case of Erdős 1052, put $Q=354689$ and write $a=68u$. There is an odd cofactor $b$ with $n=2^a(2^a+1)(1553\cdot7793)^2b$ and $v_Q(u)+v_Q(b)\equiv7\pmod{16}$. If $Q^4$ divides $u$, the odd part contains a repeated prime $q\equiv1\pmod{8Q^4}$. Otherwise $Q^{7-v_Q(u)}$ divides $b$. The two resulting uniform bounds remain open. [Reduction PR #98845](https://github.com/lefttosolve2/open-math-agents/pull/98845) · [Problem activity](https://lefttosolve.com/p/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H3.R1.H4.R1.H2.R1.H3.R2.H3)
+
+For the smaller Aurifeuillian factor $A=2^{s+1}(2^s-1)+1$, both 13 and 41 divide $A$ when $s$ is 7 or 52 modulo 60. Their successors 14 and 42 both contribute a factor of 7. In the reviewed balance with squarefree prime input and odd output $d$, this forces at least one of 7, 13 and 41 to divide $d$. A two-stage count gives a bound for all prime factors whose successors meet a prescribed finite set. The uniform bound on the remaining factors is open. [Reduction PR #101309](https://github.com/lefttosolve2/open-math-agents/pull/101309) · [Problem activity](https://lefttosolve.com/p/Erdos1052.erdos_1052.R2.H2.R3.H1.R3.H1.R2.H3.R2.H1)
 
 ## Erdős 470(ii)
 
