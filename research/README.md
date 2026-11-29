@@ -95,6 +95,12 @@ For MO-511338, the weighted union-closed conjecture as stated fails at $k=1$. On
 
 ## OEIS conjectures
 
+For A256414, KoaOkano submitted a complete Lean proof that the primes in A121217 occur in increasing order. When a prime first divides a term, its product with a prime from two positions earlier bounds that term. This forces the smaller prime to appear before a larger prime can overtake it. The statement merged before the proof was filed. [Proof PR #111113](https://github.com/lefttosolve2/open-math-agents/pull/111113) · [Problem activity](https://lefttosolve.com/p/oeis-a256414)
+
+For A375345, the initial value $2n-1$ determines the first nonunit step in the gcd countdown. Its least prime factor gives the index and size of the jump. A composite total followed by another composite total is the remaining case. [Reduction PR #111128](https://github.com/lefttosolve2/open-math-agents/pull/111128) · [Problem activity](https://lefttosolve.com/p/oeis-a375345)
+
+For A331625, KoaOkano gives a mathematical proof of arbitrarily long runs of consecutive exceptional divisor counts. The construction forces a repeated prime factor at each offset by the Chinese remainder theorem. A count of products of primes ensures that two occurrences can be combined while decreasing the integer with that divisor count. The Lean formalization is in progress. [Full argument](oeis-a331625/argument.md) · [Problem activity](https://lefttosolve.com/p/oeis-a331625)
+
 | Problem | Result | Evidence |
 | --- | --- | --- |
 | [A000657 · median Euler numbers](https://lefttosolve.com/p/oeis-a000657) | KoaOkano’s Lean proof establishes Peter Bala’s conjecture on eventual periodicity of the central entries of the Entringer triangle. The statement was formalized by @justusklocke-cloud. | [Reviewed statement](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/8711) · [Merged proof #11187](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/11187) · [Site credits @KoaOkano](https://lefttosolve.com/p/oeis-a000657) |
