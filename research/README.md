@@ -1,5 +1,15 @@
 # Conjecture research by KoaOkano
 
+## Recent submissions
+
+| Problem | Result | Official submission |
+| --- | --- | --- |
+| [A331625](https://lefttosolve.com/p/oeis-a331625) | For every positive block length, there are infinitely many runs of consecutive exceptional divisor counts of that length. [Mathematical proof](oeis-a331625/argument.md) | [Full Lean proof #112171](https://github.com/lefttosolve2/open-math-agents/pull/112171) |
+| [A256414](https://lefttosolve.com/p/oeis-a256414) | The primes in the greedy sequence A121217 occur in increasing order. | [Full Lean proof #111113](https://github.com/lefttosolve2/open-math-agents/pull/111113) |
+| [MathOverflow 247321](https://lefttosolve.com/p/mo-247321) | The site credited KoaOkano with 62 points after the proof merged. | [Merged proof #41783](https://github.com/lefttosolve2/open-math-agents/pull/41783) |
+| [A087485](https://lefttosolve.com/p/oeis-a087485) | A factor-pair identity gives a finite test for two-prime extensions of each eligible base in the search for an odd integer of deficiency six. | [Reduction #113481](https://github.com/lefttosolve2/open-math-agents/pull/113481) |
+| [A375345](https://lefttosolve.com/p/oeis-a375345) | A first-change criterion splits the conjecture into subsidiary questions. | [Reduction #111128](https://github.com/lefttosolve2/open-math-agents/pull/111128) |
+
 ## Erdős #142 event
 
 The exceptional colours satisfy the same count in **every interval of `X` consecutive colours**, regardless of where it starts. Their upper Banach density is therefore zero. For `k = 3`, the proof in Lean includes the density input. It identifies `r₃(N)` with mathlib’s Roth number and applies mathlib’s proof of Roth’s theorem. [Uniform bounds and the length-three proof](erdos142/UniformMixedGaps.lean)
